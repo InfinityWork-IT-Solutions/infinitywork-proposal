@@ -1,5 +1,6 @@
 [build]
   publish = "dist/static"
+  command = "chmod +x build-static.sh && ./build-static.sh"
 
 # SPA routing - redirect all routes to index.html for client-side routing
 [[redirects]]
