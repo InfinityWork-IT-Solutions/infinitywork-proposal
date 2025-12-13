@@ -24,13 +24,28 @@ jobs:
         run: npm ci
 
       - name: Build static site
-        run: chmod +x build-static.sh && ./build-static.sh
+        run: |
+          chmod +x build-static.sh
+          ./build-static.sh
+          echo "Build script completed"
+          echo "Checking dist/public:"
+          ls -la dist/public || echo "dist/public not found"
+          echo "Checking dist/static:"
+          ls -la dist/static || echo "dist/static not found"
 
       - name: Verify build output
         run: |
           if [ ! -d "dist/static" ]; then
             echo "Error: dist/static directory not found!"
-            exit 1
+            echo "Checking if dist/public exists instead..."
+            if [ -d "dist/public" ]; then
+              echo "Found dist/public, using that instead"
+              mkdir -p dist/static
+              cp -r dist/public/* dist/static/
+              cp dist/static/index.html dist/static/404.html
+            else
+              exit 1
+            fi
           fi
           if [ ! -f "dist/static/index.html" ]; then
             echo "Error: index.html not found in dist/static!"
@@ -41,7 +56,7 @@ jobs:
 
       - name: Deploy to Netlify
         run: |
-          npx netlify-cli deploy --dir=dist/static --prod
+          npx netlify-cli deploy --dir=dist/static --prod --build=false
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
