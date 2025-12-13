@@ -26,12 +26,23 @@ jobs:
       - name: Build static site
         run: chmod +x build-static.sh && ./build-static.sh
 
+      - name: Verify build output
+        run: |
+          if [ ! -d "dist/static" ]; then
+            echo "Error: dist/static directory not found!"
+            exit 1
+          fi
+          if [ ! -f "dist/static/index.html" ]; then
+            echo "Error: index.html not found in dist/static!"
+            exit 1
+          fi
+          echo "Build output verified successfully"
+          ls -la dist/static
+
       - name: Deploy to Netlify
-        uses: netlify/actions/cli@master
+        run: |
+          npx netlify-cli deploy --dir=dist/static --prod
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        with:
-          args: deploy --dir=dist/static --prod
-          secrets: ${{ toJSON(secrets) }}
 
